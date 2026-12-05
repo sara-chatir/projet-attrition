@@ -2,3 +2,5 @@
 mlflow.db
 mlartifacts/
 __pycache__/
+models/
+data/prepare/

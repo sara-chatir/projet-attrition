@@ -1,0 +1,8 @@
+preparation:
+  test_size: 0.25        # 25% des clients pour le test
+  random_state: 42       # graine : meme decoupage a chaque fois
+entrainement:
+  n_estimators: 200      # nombre d'arbres (meilleur run)
+  max_depth: 8           # profondeur (meilleur run)
+validation:
+  seuil_pr_auc: 0.64     # sous ce seuil, le modele est refuse
