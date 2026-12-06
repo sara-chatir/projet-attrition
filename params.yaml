@@ -12,3 +12,5 @@ entrainement:               # configuration trouvee par FLAML (60 essais)
   reg_lambda: 270.55        # regularisation L2 (forte)
 validation:
   seuil_pr_auc: 0.64        # sous ce seuil, le modele est refuse
+campagne:
+  nb_contacts: 200          # budget : clients a contacter par mois
