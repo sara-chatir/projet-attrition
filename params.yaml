@@ -14,6 +14,7 @@ validation:
   seuil_pr_auc: 0.64        # sous ce seuil, le modele est refuse
 campagne:
   nb_contacts: 200          # budget : clients a contacter par mois
+  part_temoin: 0.10         # part des cibles NON contactes (mesure de l'effet)
 gain:
   taux_marge: 0.30          # part de MonthlyCharges qui est du benefice
   duree_retention_mois: 12  # duree pendant laquelle le client retenu reste
