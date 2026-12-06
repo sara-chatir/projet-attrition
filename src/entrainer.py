@@ -1,11 +1,9 @@
 import yaml, os, pandas as pd, joblib
-from sklearn.ensemble import RandomForestClassifier
+from lightgbm import LGBMClassifier
 p = yaml.safe_load(open('params.yaml'))['entrainement']
-tr = pd.read_csv('data/prepare/train.csv')                # sortie de preparer.py
-X = tr.drop(columns=['customerID', 'Churn'])              # variables
-y = tr['Churn']                                           # cible
-m = RandomForestClassifier(n_estimators=p['n_estimators'],
-                           max_depth=p['max_depth'], random_state=42).fit(X, y)
+tr = pd.read_csv('data/prepare/train.csv')
+X, y = tr.drop(columns=['customerID', 'Churn']), tr['Churn']
+m = LGBMClassifier(**p, random_state=42, verbose=-1).fit(X, y)   # ** : tous les reglages du yaml
 os.makedirs('models', exist_ok=True)
-joblib.dump(m, 'models/model.pkl')                         # sauvegarde du modele
-print('entrainement : modele ecrit dans models/model.pkl')
+joblib.dump(m, 'models/model.pkl')
+print('entrainement : LightGBM ecrit dans models/model.pkl')

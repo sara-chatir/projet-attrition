@@ -14,7 +14,7 @@ with mlflow.start_run(run_name='pipeline'):                     # run parent
     if mets['pr_auc'] >= seuil:                                 # regle de validation
         mlflow.sklearn.log_model(joblib.load('models/model.pkl'), name='model',
                                  registered_model_name='attrition',
-                                 skops_trusted_types=['sklearn.tree._tree.Tree'])
+                                 serialization_format='cloudpickle')
         print(f"modele accepte (PR-AUC {mets['pr_auc']} >= {seuil}) et enregistre")
     else:
         mlflow.set_tag('statut', 'refuse')

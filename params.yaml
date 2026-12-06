@@ -1,8 +1,14 @@
 preparation:
-  test_size: 0.25        # 25% des clients pour le test
-  random_state: 42       # graine : meme decoupage a chaque fois
-entrainement:
-  n_estimators: 200      # nombre d'arbres (meilleur run)
-  max_depth: 8           # profondeur (meilleur run)
+  test_size: 0.25           # 25% des clients pour le test
+  random_state: 42          # graine : meme decoupage a chaque fois
+entrainement:               # configuration trouvee par FLAML (60 essais)
+  n_estimators: 182         # nombre d'arbres
+  num_leaves: 4             # feuilles par arbre : arbres tres petits
+  min_child_samples: 19     # clients minimum par feuille
+  learning_rate: 0.2814     # pas d'apprentissage
+  max_bin: 31               # decoupage des valeurs numeriques
+  colsample_bytree: 0.795   # part des colonnes vue par chaque arbre
+  reg_alpha: 0.0056         # regularisation L1
+  reg_lambda: 270.55        # regularisation L2 (forte)
 validation:
-  seuil_pr_auc: 0.64     # sous ce seuil, le modele est refuse
+  seuil_pr_auc: 0.64        # sous ce seuil, le modele est refuse
