@@ -4,3 +4,5 @@ mlartifacts/
 __pycache__/
 models/
 data/prepare/
+data/clients_mois.csv
+reports/ciblage.csv
