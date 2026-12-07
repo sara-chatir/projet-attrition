@@ -6,3 +6,4 @@ models/
 data/prepare/
 data/clients_mois.csv
 reports/ciblage.csv
+.env

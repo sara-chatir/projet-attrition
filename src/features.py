@@ -9,6 +9,7 @@ def preparer(df, colonnes):
 
 def phrase(col, v):
     """Traduit une variable en raison comprehensible."""
+    if col == 'SeniorCitizen' and v == 1: return 'client senior'
     if col == 'tenure': return f'client recent ({v} mois)'
     if col.startswith('Contract_') and v == 0: return 'contrat mensuel sans engagement'
     if col == 'InternetService_Fiber optic' and v == 1: return 'abonne a la fibre (offre chere)'
@@ -17,6 +18,7 @@ def phrase(col, v):
     if col == 'MonthlyCharges': return f'facture mensuelle elevee ({v:.0f} $)'
     if col == 'TotalCharges': return f'faible montant total paye ({v:.0f} $)'
     if col.endswith('_Yes') and v == 0: return 'sans option ' + col[:-4]
+    if col.endswith('_Yes') and v == 1: return 'option souscrite : ' + col[:-4]
     return f'{col} = {v}'
 
 def raisons(explainer, X, n=3):
@@ -26,5 +28,8 @@ def raisons(explainer, X, n=3):
     res = []
     for i in range(len(X)):
         top = [j for j in np.argsort(-sv[i])[:n] if sv[i, j] > 0]
-        res.append([phrase(X.columns[j], X.iloc[i, j]) for j in top])
+        uniques = list(dict.fromkeys(phrase(X.columns[j], X.iloc[i, j]) for j in np.argsort(-sv[i]) if sv[i, j] > 0))
+        res.append(uniques[:n])                         # sans doublons
     return res
+
+
