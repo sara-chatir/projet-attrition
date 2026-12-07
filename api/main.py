@@ -1,38 +1,41 @@
-import logging, time, uuid, os
+import logging, time, uuid, os, secrets
 from typing import Literal
 import mlflow, shap, pandas as pd
 from fastapi import FastAPI, Depends, HTTPException, Security
 from fastapi.security import APIKeyHeader
-from dotenv import load_dotenv
-import secrets
 from pydantic import BaseModel, ConfigDict, Field
+from dotenv import load_dotenv
 from src.features import preparer, raisons
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 journal = logging.getLogger('attrition-api')
 
-# --- 1. chargement unique au demarrage, par ALIAS ---
-mlflow.set_tracking_uri(os.getenv('MLFLOW_TRACKING_URI', 'http://127.0.0.1:5000'))
-MODELE_URI = 'models:/attrition@production'
-modele = mlflow.sklearn.load_model(MODELE_URI)
-VERSION = mlflow.MlflowClient().get_model_version_by_alias('attrition', 'production').version
-COLONNES = list(modele.feature_names_in_)                # colonnes vues a l'entrainement
+# --- 1. chargement unique au demarrage ---
+MODELE_DIR = os.getenv('MODELE_DIR')
+if MODELE_DIR:                                           # dans Docker : modele exporte dans l'image
+    modele = mlflow.sklearn.load_model(MODELE_DIR)
+    VERSION = open(os.path.join(MODELE_DIR, 'VERSION')).read().strip()
+else:                                                    # en local : registre MLflow, par ALIAS
+    mlflow.set_tracking_uri(os.getenv('MLFLOW_TRACKING_URI', 'http://127.0.0.1:5000'))
+    modele = mlflow.sklearn.load_model('models:/attrition@production')
+    VERSION = mlflow.MlflowClient().get_model_version_by_alias('attrition', 'production').version
+COLONNES = list(modele.feature_names_in_)
 explainer = shap.TreeExplainer(modele)
+app = FastAPI(title='API attrition telecom', version=f'modele v{VERSION}')
 
-# --- securite : cle d'API lue dans .env, jamais dans le code ---
+# --- securite : cle d'API lue dans l'environnement, jamais dans le code ---
 load_dotenv()
 API_KEY = os.environ['API_KEY']
 def verifier_cle(cle: str = Security(APIKeyHeader(name='X-API-Key', auto_error=False))):
     if not cle or not secrets.compare_digest(cle, API_KEY):
         raise HTTPException(status_code=401, detail='cle API absente ou invalide')
-app = FastAPI(title='API attrition telecom', version=f'modele v{VERSION}')
 
 OuiNon = Literal['Yes', 'No']
 Option = Literal['Yes', 'No', 'No internet service']
 
-# --- 2. schema d'entree : un client brut, valeurs controlees ---
+# --- 2. schema d'entree ---
 class Client(BaseModel):
-    model_config = ConfigDict(extra='forbid')            # champ inconnu = refuse
+    model_config = ConfigDict(extra='forbid')
     gender: Literal['Female', 'Male']
     SeniorCitizen: int = Field(ge=0, le=1)
     Partner: OuiNon
@@ -82,4 +85,3 @@ def predict(c: Client):
     journal.info('id=%s score=%.3f duree=%.1fms', rid, p, (time.perf_counter() - debut) * 1000)
     return Prediction(score_risque=round(p, 3), niveau=niveau, raisons=raisons(explainer, X)[0],
                       version_modele=VERSION, id_requete=rid)
-

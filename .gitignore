@@ -7,3 +7,4 @@ data/prepare/
 data/clients_mois.csv
 reports/ciblage.csv
 .env
+model_export/
