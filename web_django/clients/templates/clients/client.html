@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attrition telecom</title>
+  <style>
+    :root { --bleu: #1e3a5f; --fond: #eef2f6; --gris: #616e7c; --bord: #d9e2ec; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--fond); color: #1f2933; }
+    header { background: var(--bleu); color: white; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.25rem; } header p { margin: 2px 0 0; font-size: .85rem; opacity: .8; }
+    .pastille { background: rgba(255,255,255,.15); padding: 6px 14px; border-radius: 20px; font-size: .85rem; }
+    .page { max-width: 1200px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+    .carte { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(16,42,67,.06); }
+    h2 { margin: 0 0 14px; font-size: 1.1rem; }
+    fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+    legend { font-weight: 600; color: var(--bleu); margin-bottom: 10px; text-transform: uppercase; font-size: .8rem; letter-spacing: .05em; }
+    .champs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    label { display: block; font-size: .8rem; color: var(--gris); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 8px; font-size: .95rem; background: white; }
+    input:focus, select:focus { outline: 2px solid #9fb3c8; border-color: var(--bleu); }
+    .errorlist { color: #b42318; font-size: .8rem; margin: 4px 0 0; padding: 0; list-style: none; }
+    button { width: 100%; padding: 12px; background: var(--bleu); color: white; border: 0; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #243b53; }
+    .resultat { position: sticky; top: 20px; text-align: center; }
+    .jauge { width: 150px; height: 150px; border-radius: 50%; margin: 10px auto 14px; display: grid; place-items: center;
+             background: conic-gradient(var(--c) calc(var(--p) * 1%), #e4e7eb 0); }
+    .jauge span { width: 118px; height: 118px; border-radius: 50%; background: white; display: grid; place-items: center; font-size: 2rem; font-weight: 700; }
+    .eleve { --c: #d64545; color: #b42318; } .moyen { --c: #de911d; color: #b44d12; } .faible { --c: #3ebd93; color: #147d64; }
+    .niveau { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .raisons { list-style: none; padding: 0; margin: 14px 0; text-align: left; }
+    .raisons li { background: #f0f4f8; border-left: 4px solid var(--bleu); padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: .9rem; }
+    .vide { color: var(--gris); font-size: .9rem; padding: 30px 0; }
+    .petit { font-size: .75rem; color: var(--gris); }
+    .erreur { background: #fef3f2; color: #b42318; border-radius: 8px; padding: 12px; text-align: left; }
+    .historique { grid-column: 1 / -1; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th { text-align: left; color: var(--gris); font-weight: 600; font-size: .8rem; text-transform: uppercase; }
+    td, th { padding: 10px 8px; border-bottom: 1px solid #f0f4f8; }
+    .badge { padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: .8rem; background: #f0f4f8; }
+    @media (max-width: 900px) { .page { grid-template-columns: 1fr; } .champs { grid-template-columns: 1fr 1fr; } .resultat { position: static; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Attrition telecom</h1><p>Aide au ciblage de la campagne de retention</p></div>
+    <span class="pastille">Modele v{{ version }}</span>
+  </header>
+
+  <div class="page">
+    <form method="post" class="carte">{% csrf_token %}
+      <h2>Informations du client</h2>
+      {% for titre, champs in groupes %}
+      <fieldset>
+        <legend>{{ titre }}</legend>
+        <div class="champs">
+          {% for f in champs %}
+          <div>{{ f.label_tag }}{{ f }}{{ f.errors }}</div>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <button type="submit">Calculer le risque</button>
+    </form>
+
+    <div class="carte resultat">
+      <h2>Resultat</h2>
+      {% if erreur %}
+        <div class="erreur">{{ erreur }}</div>
+      {% elif resultat %}
+        <div class="{{ resultat.niveau }}">
+          <div class="jauge" style="--p: {% widthratio resultat.score_risque 1 100 %}"><span>{% widthratio resultat.score_risque 1 100 %}%</span></div>
+          <div class="niveau">Risque {{ resultat.niveau }}</div>
+        </div>
+        <ul class="raisons">{% for r in resultat.raisons %}<li>{{ r }}</li>{% empty %}<li>Aucune raison notable</li>{% endfor %}</ul>
+        <div class="petit">Modele v{{ resultat.version_modele }} - reference {{ resultat.id_requete }}</div>
+      {% else %}
+        <div class="vide">Remplissez la fiche du client puis cliquez sur <b>Calculer le risque</b>.</div>
+      {% endif %}
+    </div>
+
+    <div class="carte historique">
+      <h2>Dernieres verifications</h2>
+      <table>
+        <tr><th>Date</th><th>Reference</th><th>Score</th><th>Niveau</th><th>Contrat</th><th>Anciennete</th><th>Modele</th></tr>
+        {% for v in historique %}
+        <tr><td>{{ v.date|date:"d/m/Y H:i" }}</td><td>{{ v.id_requete }}</td>
+            <td><b>{% widthratio v.score 1 100 %} %</b></td><td><span class="badge {{ v.niveau }}">{{ v.niveau }}</span></td>
+            <td>{{ v.contrat }}</td><td>{{ v.anciennete }} mois</td><td>v{{ v.version_modele }}</td></tr>
+        {% empty %}<tr><td colspan="7" class="petit">Aucune verification pour le moment</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+</body>
+</html>

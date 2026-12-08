@@ -8,3 +8,4 @@ data/clients_mois.csv
 reports/ciblage.csv
 .env
 model_export/
+web_django/db.sqlite3
