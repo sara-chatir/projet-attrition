@@ -23,6 +23,14 @@ COLONNES = list(modele.feature_names_in_)
 explainer = shap.TreeExplainer(modele)
 app = FastAPI(title='API attrition telecom', version=f'modele v{VERSION}')
 
+# --- CORS : seules les pages web listees dans ORIGINES_WEB (.env) peuvent appeler l'API ---
+from fastapi.middleware.cors import CORSMiddleware
+load_dotenv()
+ORIGINES = [o.strip() for o in os.getenv('ORIGINES_WEB', '').split(',') if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINES, allow_methods=['GET', 'POST'],
+                   allow_headers=['Content-Type', 'X-API-Key'])
+journal.info('origines web autorisees (CORS) : %s', ORIGINES or 'AUCUNE')
+
 # --- securite : cle d'API lue dans l'environnement, jamais dans le code ---
 load_dotenv()
 API_KEY = os.environ['API_KEY']
@@ -85,3 +93,4 @@ def predict(c: Client):
     journal.info('id=%s score=%.3f duree=%.1fms', rid, p, (time.perf_counter() - debut) * 1000)
     return Prediction(score_risque=round(p, 3), niveau=niveau, raisons=raisons(explainer, X)[0],
                       version_modele=VERSION, id_requete=rid)
+
