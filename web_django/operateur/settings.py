@@ -126,3 +126,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 from dotenv import load_dotenv
 load_dotenv(BASE_DIR.parent / '.env')
 
+import os
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']   # cle secrete lue dans .env, jamais dans Git
