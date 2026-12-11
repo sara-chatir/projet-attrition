@@ -1,0 +1,19 @@
+[
+  {"id":"t1","type":"tab","label":"Reentrainer d un clic"},
+  {"id":"i1","type":"inject","z":"t1","name":"Lancer le reentrainement","props":[{"p":"payload"}],"repeat":"","once":false,"topic":"","payload":"{}","payloadType":"json","x":170,"y":100,"wires":[["h1"]]},
+  {"id":"h1","type":"http request","z":"t1","name":"Prefect : creer une execution","method":"POST","ret":"obj","paytoqs":"ignore","url":"http://127.0.0.1:4200/api/deployments/ec3f5670-05dc-4077-969e-1b8e464bafec/create_flow_run","x":420,"y":100,"wires":[["c1"]]},
+  {"id":"c1","type":"change","z":"t1","name":"Resume","rules":[{"t":"set","p":"payload","pt":"msg","to":"'Execution ' & payload.name & ' creee, etat : ' & payload.state.name","tot":"jsonata"}],"x":640,"y":100,"wires":[["d1"]]},
+  {"id":"d1","type":"debug","z":"t1","name":"Reponse de Prefect","active":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":840,"y":100,"wires":[]},
+
+  {"id":"t2","type":"tab","label":"Surveiller l API"},
+  {"id":"i2","type":"inject","z":"t2","name":"Toutes les 30 s","props":[{"p":"payload"}],"repeat":"30","once":true,"onceDelay":"2","topic":"","payload":"","payloadType":"date","x":150,"y":100,"wires":[["h2"]]},
+  {"id":"h2","type":"http request","z":"t2","name":"API : /health","method":"GET","ret":"obj","paytoqs":"ignore","url":"http://127.0.0.1:8000/health","x":350,"y":100,"wires":[["s1"]]},
+  {"id":"s1","type":"switch","z":"t2","name":"Code HTTP ?","property":"statusCode","propertyType":"msg","rules":[{"t":"eq","v":"200","vt":"num"},{"t":"gte","v":"400","vt":"num"}],"checkall":"true","outputs":2,"x":540,"y":100,"wires":[["c2"],["c3"]]},
+  {"id":"c2","type":"change","z":"t2","name":"API en service","rules":[{"t":"set","p":"payload","pt":"msg","to":"$now() & ' API attrition OK'","tot":"jsonata"}],"x":750,"y":60,"wires":[["d2"]]},
+  {"id":"d2","type":"debug","z":"t2","name":"Etat normal","active":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":950,"y":60,"wires":[]},
+  {"id":"c3","type":"change","z":"t2","name":"Erreur HTTP","rules":[{"t":"set","p":"payload","pt":"msg","to":"$now() & ' ALERTE API attrition : code HTTP ' & statusCode","tot":"jsonata"}],"x":750,"y":140,"wires":[["d3","f1"]]},
+  {"id":"k1","type":"catch","z":"t2","name":"Erreur d appel","scope":["h2"],"uncaught":false,"x":350,"y":220,"wires":[["c4"]]},
+  {"id":"c4","type":"change","z":"t2","name":"Horodater l incident","rules":[{"t":"set","p":"payload","pt":"msg","to":"$now() & ' ALERTE API attrition indisponible : ' & error.message","tot":"jsonata"}],"x":560,"y":220,"wires":[["d3","f1"]]},
+  {"id":"d3","type":"debug","z":"t2","name":"Alerte service","active":true,"complete":"payload","targetType":"msg","statusVal":"payload","statusType":"auto","x":980,"y":180,"wires":[]},
+  {"id":"f1","type":"file","z":"t2","name":"reports/alertes.log","filename":"C:\\projets\\projet-attrition\\reports\\alertes.log","filenameType":"str","appendNewline":true,"createDir":true,"overwriteFile":"false","encoding":"utf8","x":990,"y":240,"wires":[[]]}
+]

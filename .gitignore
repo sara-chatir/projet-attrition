@@ -10,3 +10,4 @@ reports/ciblage.csv
 model_export/
 web_django/db.sqlite3
 data/clients_mois_derive.csv
+reports/alertes.log
