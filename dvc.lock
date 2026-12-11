@@ -1,0 +1,77 @@
+schema: '2.0'
+stages:
+  preparer:
+    cmd: python src/preparer.py
+    deps:
+    - path: data/telco.csv
+      hash: md5
+      md5: 0f9de68e012bd3aed5fa7cdc9fc421af
+      size: 977501
+    - path: src/preparer.py
+      hash: md5
+      md5: 8951a531970708ae0664033158e48e1b
+      size: 998
+    params:
+      params.yaml:
+        preparation:
+          test_size: 0.25
+          random_state: 42
+    outs:
+    - path: data/prepare
+      hash: md5
+      md5: 8155bf1e0a5c92a9f962bcd909373832.dir
+      size: 588328
+      nfiles: 2
+  entrainer:
+    cmd: python src/entrainer.py
+    deps:
+    - path: data/prepare
+      hash: md5
+      md5: 8155bf1e0a5c92a9f962bcd909373832.dir
+      size: 588328
+      nfiles: 2
+    - path: src/entrainer.py
+      hash: md5
+      md5: 3f404984a957569b255d8f8c915d5149
+      size: 466
+    params:
+      params.yaml:
+        entrainement:
+          n_estimators: 182
+          num_leaves: 4
+          min_child_samples: 19
+          learning_rate: 0.2814
+          max_bin: 31
+          colsample_bytree: 0.795
+          reg_alpha: 0.0056
+          reg_lambda: 270.55
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: c46a92df9e68eaae13e111e6f8940015
+      size: 113668
+  evaluer:
+    cmd: python src/evaluer.py
+    deps:
+    - path: data/prepare
+      hash: md5
+      md5: 8155bf1e0a5c92a9f962bcd909373832.dir
+      size: 588328
+      nfiles: 2
+    - path: models/model.pkl
+      hash: md5
+      md5: c46a92df9e68eaae13e111e6f8940015
+      size: 113668
+    - path: src/evaluer.py
+      hash: md5
+      md5: 28aafbb67e75a4c18bab263df3a7d8a0
+      size: 1010
+    outs:
+    - path: reports/confusion.png
+      hash: md5
+      md5: 1b9c4281612b6a774bab65be96b1fff5
+      size: 13586
+    - path: reports/metrics.json
+      hash: md5
+      md5: 33f4a97b7d40cb560a24a369919dbd5e
+      size: 68
