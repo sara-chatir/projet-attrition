@@ -1,0 +1,26 @@
+{
+  "fichier": "data/clients_mois.csv",
+  "seuil": 0.25,
+  "psi": {
+    "gender": 0.0,
+    "SeniorCitizen": 0.0,
+    "Partner": 0.0,
+    "Dependents": 0.0,
+    "tenure": 0.0074,
+    "PhoneService": 0.0001,
+    "MultipleLines": 0.0004,
+    "InternetService": 0.0009,
+    "OnlineSecurity": 0.0007,
+    "OnlineBackup": 0.0019,
+    "DeviceProtection": 0.0006,
+    "TechSupport": 0.0006,
+    "StreamingTV": 0.0006,
+    "StreamingMovies": 0.0011,
+    "Contract": 0.0011,
+    "PaperlessBilling": 0.0018,
+    "PaymentMethod": 0.0036,
+    "MonthlyCharges": 0.0072,
+    "TotalCharges": 0.0035
+  },
+  "alertes": {}
+}

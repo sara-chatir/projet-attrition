@@ -20,3 +20,5 @@ gain:
   duree_retention_mois: 12  # duree pendant laquelle le client retenu reste
   taux_acceptation: 0.30    # part des futurs partants qui acceptent l'offre
   cout_offre: 50            # cout de l'offre par client contacte
+derive:
+  seuil_psi: 0.25          # au-dela : derive forte, alerte et reentrainement

@@ -1,4 +1,4 @@
-import subprocess, json, yaml, joblib, mlflow, mlflow.sklearn
+import sys, subprocess, json, yaml, joblib, mlflow, mlflow.sklearn
 from prefect import flow, task, get_run_logger
 
 @task(retries=2, retry_delay_seconds=10)              # 2 reessais en cas d'echec
@@ -32,8 +32,17 @@ def enregistrer(mets):
                                         registered_model_name='attrition', serialization_format='cloudpickle')
     return info.registered_model_version
 
+@task
+def surveiller_derive(fichier='data/clients_mois.csv'):   # surveillance des donnees
+    r = subprocess.run([sys.executable, 'src/derive.py', fichier], capture_output=True, text=True)
+    log = get_run_logger()
+    (log.warning if r.returncode else log.info)(r.stdout + r.stderr[-1500:])
+    return r.returncode != 0                           # True si derive forte
+
 @flow(name='reentrainement-attrition', log_prints=True)
 def reentrainement(forcer: bool = False):
+    if surveiller_derive():
+        print('ALERTE : derive forte des donnees, verifier puis reentrainer sur des donnees recentes')
     change = reproduire()
     mets = lire_metriques()
     controler(mets)
@@ -44,4 +53,6 @@ def reentrainement(forcer: bool = False):
     print(f'version {v} enregistree dans MLflow : a promouvoir en production apres verification')
 
 if __name__ == '__main__':
-    reentrainement(forcer=True)
+    reentrainement()
+
+
